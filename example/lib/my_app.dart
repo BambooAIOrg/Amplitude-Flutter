@@ -47,6 +47,7 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     analytics = Amplitude(Configuration(
         apiKey: widget.apiKey,
+        serverUrl: const String.fromEnvironment('ANALYTICS_SERVER_URL'),
         logLevel: LogLevel.debug,
         // Screen views are captured by the AmplitudeNavigatorObserver on every
         // platform. On web we disable pageViews so a navigation is reported once

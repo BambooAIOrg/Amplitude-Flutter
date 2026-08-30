@@ -15,6 +15,12 @@ void main() {
       expect(result['apiKey'], 'k');
     });
 
+    test('always disables upstream remote configuration', () {
+      final result = transformWebConfiguration({'fetchRemoteConfig': true});
+
+      expect(result['fetchRemoteConfig'], false);
+    });
+
     test('maps logLevel name to its numeric index', () {
       expect(transformWebConfiguration({'logLevel': 'off'})['logLevel'], 0);
       expect(transformWebConfiguration({'logLevel': 'warn'})['logLevel'], 2);
@@ -22,8 +28,10 @@ void main() {
     });
 
     test('uppercases serverZone', () {
-      expect(transformWebConfiguration({'serverZone': 'us'})['serverZone'], 'US');
-      expect(transformWebConfiguration({'serverZone': 'eu'})['serverZone'], 'EU');
+      expect(
+          transformWebConfiguration({'serverZone': 'us'})['serverZone'], 'US');
+      expect(
+          transformWebConfiguration({'serverZone': 'eu'})['serverZone'], 'EU');
     });
 
     test('strips mobile-only autocapture keys but keeps web keys', () {
@@ -55,7 +63,8 @@ void main() {
       expect(autocapture['pageUrlEnrichment'], true);
     });
 
-    test('passes pageViews through unchanged even when screenViews is enabled '
+    test(
+        'passes pageViews through unchanged even when screenViews is enabled '
         '(never auto-disables it)', () {
       final result = transformWebConfiguration({
         'autocapture': {
@@ -87,7 +96,8 @@ void main() {
       expect((input['autocapture'] as Map).containsKey('appLifecycles'), true);
     });
 
-    test('round-trips a default Configuration into a web-shaped autocapture', () {
+    test('round-trips a default Configuration into a web-shaped autocapture',
+        () {
       final config = Configuration(
         apiKey: 'k',
         autocapture: const AutocaptureOptions(),

@@ -1,20 +1,41 @@
-<p align="center">
-  <a href="https://amplitude.com" target="_blank" align="center">
-    <img src="https://static.amplitude.com/lightning/46c85bfd91905de8047f1ee65c7c93d6fa9ee6ea/static/media/amplitude-logo-with-text.4fb9e463.svg" width="280">
-  </a>
-  <br />
-</p>
+# Bamboo self-hosted Amplitude Flutter SDK
 
-[![pub package](https://img.shields.io/pub/v/amplitude_flutter.svg)](https://pub.dartlang.org/packages/amplitude_flutter)
+This is BambooAIOrg's privacy-focused fork of Amplitude Flutter 4.7.1. It keeps
+the mature local queue, batching, retry, crash recovery, and identity APIs while
+sending analytics events only to a required self-hosted endpoint.
 
-# Official Amplitude Flutter SDK
+## Installation and quick start
 
-This is the official Amplitude Flutter SDK developed and maintained by Amplitude Inc.
+Use the fork directly from GitHub and pin the commit or release used by your app.
+Apple builds must use Flutter Swift Package Manager; CocoaPods is intentionally
+rejected because it would resolve the unpatched upstream Swift binaries.
 
-## Installation and Quick Start
+```yaml
+dependencies:
+  amplitude_flutter:
+    git:
+      url: https://github.com/BambooAIOrg/Amplitude-Flutter.git
+      ref: 4.7.1-bamboo.1
+```
 
-- Please visit our :100:[Developer Center](https://developers.amplitude.com/docs/flutter-setup) for instructions on installing and using our the SDK.
-- For developing the SDK, please visit our [CONTRIBUTING.md](https://github.com/amplitude/Amplitude-Flutter/blob/main/CONTRIBUTING.md) to get started.
+```dart
+final analytics = Amplitude(Configuration(
+  apiKey: 'bamboo-self-hosted',
+  serverUrl: 'https://analytics.example.com/2/httpapi',
+));
+```
+
+`serverUrl` is mandatory. Android diagnostics and remote configuration are
+disabled in the native configuration, and web remote configuration is forced
+off. Apple uses pinned Bamboo forks of
+Amplitude-Swift and AmplitudeCore-Swift, where the initial remote-config request
+is also disabled.
+
+The fork snapshots identity at event creation. For ordinary identified events,
+`user_id` and `device_id` are written directly onto the event. After an identity
+mutation, the reserved `_bamboo_identity` event property records the event-time
+state and revision; self-hosted ingestion should treat it as authoritative,
+especially when `state` is `anonymous` after `reset()`.
 
 ## Compatibility
 

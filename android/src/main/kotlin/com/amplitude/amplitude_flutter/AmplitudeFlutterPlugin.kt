@@ -113,7 +113,19 @@ class AmplitudeFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
                 AutocaptureOption.DEEP_LINKS in configuration.autocapture
             )
 
-            result.success("init called..")
+            amplitude.isBuilt.invokeOnCompletion { exception ->
+                mainHandler.post {
+                    if (exception == null) {
+                        result.success("init called..")
+                    } else {
+                        result.error(
+                            "AMPLITUDE_INIT_FAILED",
+                            exception.message ?: "Amplitude initialization failed",
+                            null
+                        )
+                    }
+                }
+            }
             return
         }
 
@@ -255,6 +267,11 @@ class AmplitudeFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
 
     private fun getConfiguration(call: MethodCall): Configuration {
         val builder = ConfigurationBuilder(call.argument<String>("apiKey")!!, context = ctxt)
+        // This fork is for self-hosted ingestion. These upstream-only features
+        // otherwise contact Amplitude's remote-config and diagnostics services
+        // even when event uploads use a custom serverUrl.
+        builder.enableAutocaptureRemoteConfig = false
+        builder.enableDiagnostics = false
         call.argument<Int>("flushQueueSize")?.let { builder.flushQueueSize = it }
         call.argument<Int>("flushIntervalMillis")?.let { builder.flushIntervalMillis = it }
         call.argument<String>("instanceName")?.let { builder.instanceName = it }

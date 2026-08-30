@@ -17,15 +17,20 @@ let package = Package(
         )
     ],
     dependencies: [
+        .package(name: "FlutterFramework", path: "../FlutterFramework"),
         .package(
-            url: "https://github.com/amplitude/Amplitude-Swift.git",
-            from: "1.17.5"
+            url: "https://github.com/BambooAIOrg/Amplitude-Swift.git",
+            exact: "1.18.8-bamboo.1"
         ),
     ],
     targets: [
         .target(
             name: "amplitude_flutter",
             dependencies: [
+                .product(
+                    name: "FlutterFramework",
+                    package: "FlutterFramework"
+                ),
                 .product(
                     name: "AmplitudeSwift",
                     package: "Amplitude-Swift"

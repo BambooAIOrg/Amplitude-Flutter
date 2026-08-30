@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:amplitude_flutter/amplitude.dart';
 import 'package:amplitude_flutter/configuration.dart';
 import 'package:amplitude_flutter/constants.dart';
@@ -29,7 +31,8 @@ void main() {
   final testValue = 'value';
   final testGroupType = 'group type';
   final testGroupName = 'group name';
-  final testConfiguration = Configuration(apiKey: testApiKey);
+  final testConfiguration = Configuration(
+      apiKey: testApiKey, serverUrl: 'https://analytics.example.test');
   final testConfigurationMap = {
     'apiKey': testApiKey,
     'flushQueueSize': 30,
@@ -42,7 +45,7 @@ void main() {
     'flushMaxRetries': 5,
     'useBatch': false,
     'serverZone': ServerZone.us.name,
-    'serverUrl': null,
+    'serverUrl': 'https://analytics.example.test',
     'minTimeBetweenSessionsMillis': 5 * 60 * 1000,
     'defaultTracking': {
       'sessions': true,
@@ -131,6 +134,13 @@ void main() {
     await amplitude.isBuilt;
   });
 
+  test('Should require a self-hosted server URL', () {
+    expect(
+      () => Amplitude(Configuration(apiKey: testApiKey), mockChannel),
+      throwsArgumentError,
+    );
+  });
+
   test('Should init and track call MethodChannel', () async {
     when(mockChannel.invokeMethod('track', any)).thenAnswer((_) async => null);
     await amplitude.track(testEvent);
@@ -151,6 +161,84 @@ void main() {
     verify(mockChannel.invokeMethod('track', {
       'instanceName': Constants.defaultInstanceName,
       'event': expectedEventMap
+    })).called(1);
+  });
+
+  test('Should snapshot identity set before tracking', () async {
+    when(mockChannel.invokeMethod('setUserId', any))
+        .thenAnswer((_) async => null);
+    when(mockChannel.invokeMethod('track', any)).thenAnswer((_) async => null);
+
+    await amplitude.setUserId(testUserId);
+    await amplitude.track(BaseEvent('identityEvent'));
+
+    verify(mockChannel.invokeMethod('track', {
+      'instanceName': Constants.defaultInstanceName,
+      'event': {
+        'event_type': 'identityEvent',
+        'event_properties': {
+          Constants.selfHostedIdentityEventProperty: {
+            'state': 'identified',
+            'user_id': testUserId,
+            'revision': 1,
+          }
+        },
+        'user_id': testUserId,
+        'attempts': 0,
+      }
+    })).called(1);
+  });
+
+  test('Should snapshot identity while native update is pending', () async {
+    final nativeUpdate = Completer<void>();
+    when(mockChannel.invokeMethod('setUserId', any))
+        .thenAnswer((_) => nativeUpdate.future);
+    when(mockChannel.invokeMethod('track', any)).thenAnswer((_) async => null);
+
+    final update = amplitude.setUserId(testUserId);
+    await amplitude.track(BaseEvent('pendingIdentityEvent'));
+
+    verify(mockChannel.invokeMethod('track', {
+      'instanceName': Constants.defaultInstanceName,
+      'event': {
+        'event_type': 'pendingIdentityEvent',
+        'event_properties': {
+          Constants.selfHostedIdentityEventProperty: {
+            'state': 'identified',
+            'user_id': testUserId,
+            'revision': 1,
+          }
+        },
+        'user_id': testUserId,
+        'attempts': 0,
+      }
+    })).called(1);
+
+    nativeUpdate.complete();
+    await update;
+  });
+
+  test('Should preserve anonymous state after reset', () async {
+    when(mockChannel.invokeMethod('reset', any)).thenAnswer((_) async => null);
+    when(mockChannel.invokeMethod('getDeviceId', any))
+        .thenAnswer((_) async => null);
+    when(mockChannel.invokeMethod('track', any)).thenAnswer((_) async => null);
+
+    await amplitude.reset();
+    await amplitude.track(BaseEvent('anonymousEvent'));
+
+    verify(mockChannel.invokeMethod('track', {
+      'instanceName': Constants.defaultInstanceName,
+      'event': {
+        'event_type': 'anonymousEvent',
+        'event_properties': {
+          Constants.selfHostedIdentityEventProperty: {
+            'state': 'anonymous',
+            'revision': 1,
+          }
+        },
+        'attempts': 0,
+      }
     })).called(1);
   });
 
@@ -184,6 +272,13 @@ void main() {
     final testIdentifyMap = Map.from(testEventMap);
     testIdentifyMap['user_id'] = testUserId;
     testIdentifyMap['event_type'] = Constants.identifyEvent;
+    testIdentifyMap['event_properties'] = {
+      Constants.selfHostedIdentityEventProperty: {
+        'state': 'identified',
+        'user_id': testUserId,
+        'revision': 1,
+      }
+    };
     testIdentifyMap['user_properties'] = {
       '\$set': {testProperty: testValue}
     };
@@ -209,6 +304,13 @@ void main() {
     final testIdentifyMap = Map.from(testEventMap);
     testIdentifyMap['device_id'] = testDeviceId;
     testIdentifyMap['event_type'] = Constants.identifyEvent;
+    testIdentifyMap['event_properties'] = {
+      Constants.selfHostedIdentityEventProperty: {
+        'state': 'anonymous',
+        'device_id': testDeviceId,
+        'revision': 1,
+      }
+    };
     testIdentifyMap['user_properties'] = {
       '\$set': {testProperty: testValue}
     };
@@ -391,7 +493,7 @@ void main() {
     expect(userId, testUserId);
     verify(mockChannel.invokeMethod(
             'getUserId', {'instanceName': Constants.defaultInstanceName}))
-        .called(1);
+        .called(2);
   });
 
   test('Should setUserId calls MethodChannel', () async {
@@ -415,7 +517,7 @@ void main() {
     expect(deviceId, testDeviceId);
     verify(mockChannel.invokeMethod(
             'getDeviceId', {'instanceName': Constants.defaultInstanceName}))
-        .called(1);
+        .called(2);
   });
 
   test('Should setDeviceId calls MethodChannel', () async {

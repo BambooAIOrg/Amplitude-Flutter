@@ -1,9 +1,10 @@
 class Constants {
   static const packageName = 'amplitude-flutter';
-  static const packageVersion = '4.7.1';
+  static const packageVersion = '4.7.1-bamboo.1';
   static const identifyEvent = '\$identify';
   static const groupIdentifyEvent = '\$groupidentify';
   static const revenueEvent = 'revenue_amount';
+  static const selfHostedIdentityEventProperty = '_bamboo_identity';
 
   static const flushQueueSize = 30;
   static const flushIntervalMillis = 30 * 1000; // 30 seconds

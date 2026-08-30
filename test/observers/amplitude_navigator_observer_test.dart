@@ -24,7 +24,11 @@ void main() {
     when(mockChannel.invokeMethod('init', any)).thenAnswer((_) async => null);
     when(mockChannel.invokeMethod('track', any)).thenAnswer((_) async => null);
     return Amplitude(
-      Configuration(apiKey: 'k', autocapture: autocapture),
+      Configuration(
+        apiKey: 'k',
+        serverUrl: 'https://analytics.example.test',
+        autocapture: autocapture,
+      ),
       mockChannel,
     );
   }
@@ -35,9 +39,9 @@ void main() {
       );
 
   Map<String, dynamic> capturedTrackEvent() {
-    final args =
-        verify(mockChannel.invokeMethod('track', captureAny)).captured.single
-            as Map;
+    final args = verify(mockChannel.invokeMethod('track', captureAny))
+        .captured
+        .single as Map;
     return (args['event'] as Map).cast<String, dynamic>();
   }
 
@@ -179,8 +183,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Initial route is tracked on first frame.
-      expect(capturedTrackEvent()['event_properties'],
-          {screenNameProperty: '/'});
+      expect(
+          capturedTrackEvent()['event_properties'], {screenNameProperty: '/'});
 
       clearInteractions(mockChannel);
       await tester.tap(find.text('Go'));

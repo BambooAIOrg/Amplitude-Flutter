@@ -1,8 +1,8 @@
 name: amplitude_flutter
-description: Official Amplitude Flutter SDK, supporting Android, iOS, macOS, and web platforms.
-version: 4.7.1
-homepage: https://www.amplitude.com
-repository: https://github.com/amplitude/Amplitude-Flutter
+description: Bamboo self-hosted analytics transport based on Amplitude Flutter.
+version: 4.7.1-bamboo.1
+homepage: https://github.com/BambooAIOrg/Amplitude-Flutter
+repository: https://github.com/BambooAIOrg/Amplitude-Flutter
 
 
 environment:

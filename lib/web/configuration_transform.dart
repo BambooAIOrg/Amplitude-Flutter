@@ -18,6 +18,10 @@ const List<String> _mobileOnlyAutocaptureKeys = [
 Map<String, dynamic> transformWebConfiguration(Map<String, dynamic> input) {
   final config = Map<String, dynamic>.from(input);
 
+  // Self-hosted builds must never fetch Amplitude-hosted remote config, even
+  // when an upstream caller explicitly enabled the legacy option.
+  config['fetchRemoteConfig'] = false;
+
   // defaultTracking is superseded by autocapture on web.
   config.remove('defaultTracking');
 

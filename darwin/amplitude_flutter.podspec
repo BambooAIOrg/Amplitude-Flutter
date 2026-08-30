@@ -2,16 +2,18 @@
 # To learn more about a Podspec see http://guides.cocoapods.org/syntax/podspec.html.
 # Run `pod lib lint amplitude_flutter.podspec` to validate before publishing.
 #
+raise 'Bamboo self-hosted amplitude_flutter requires Flutter Swift Package Manager; CocoaPods would resolve unpatched upstream binaries and is intentionally unsupported.'
+
 Pod::Spec.new do |s|
   s.name             = 'amplitude_flutter'
-  s.version          = '4.4.0'
-  s.summary          = 'Official Amplitude Flutter SDK for analytics tracking.'
+  s.version          = '4.7.1-bamboo.1'
+  s.summary          = 'Bamboo self-hosted analytics transport for Flutter.'
   s.description      = <<-DESC
-The official Amplitude Flutter SDK for tracking analytics events in your Flutter applications.
+Bamboo's self-hosted Amplitude transport for Flutter applications.
                        DESC
-  s.homepage         = 'https://github.com/amplitude/Amplitude-Flutter'
+  s.homepage         = 'https://github.com/BambooAIOrg/Amplitude-Flutter'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Amplitude' => 'sdk@amplitude.com' }
+  s.author           = { 'BambooAIOrg' => 'https://github.com/BambooAIOrg' }
 
   s.source           = { :path => '.' }
   s.source_files = 'amplitude_flutter/Sources/amplitude_flutter/**/*.swift'
@@ -32,5 +34,4 @@ The official Amplitude Flutter SDK for tracking analytics events in your Flutter
     'DEBUG_INFORMATION_FORMAT' => 'dwarf-with-dsym'
   }
   s.swift_version = '5.9'
-  s.dependency 'AmplitudeSwift', '~> 1.17.5'
 end

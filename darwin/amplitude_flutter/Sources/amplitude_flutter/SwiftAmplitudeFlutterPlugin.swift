@@ -215,7 +215,9 @@ internal var pluginInstance: SwiftAmplitudeFlutterPlugin?
             apiKey: apiKey,
             instanceName: instanceName,
             autocapture: autocaptureOptions,
-            migrateLegacyData: migrateLegacyData)
+            migrateLegacyData: migrateLegacyData,
+            enableAutoCaptureRemoteConfig: false,
+            enableDiagnostics: false)
 
         if let flushQueueSize = args["flushQueueSize"] as? Int {
             configuration.flushQueueSize = flushQueueSize
