@@ -1,6 +1,6 @@
 name: amplitude_flutter
 description: Bamboo self-hosted analytics transport based on Amplitude Flutter.
-version: 4.7.1-bamboo.2
+version: 4.7.1-bamboo.1
 homepage: https://github.com/BambooAIOrg/Amplitude-Flutter
 repository: https://github.com/BambooAIOrg/Amplitude-Flutter
 
