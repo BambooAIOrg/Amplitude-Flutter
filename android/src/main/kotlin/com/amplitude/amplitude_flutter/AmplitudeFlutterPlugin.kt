@@ -88,7 +88,7 @@ class AmplitudeFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware {
     override fun onMethodCall(call: MethodCall, result: Result) {
         if (call.method == "init") {
             val configuration = getConfiguration(call)
-            val amplitude = SelfHostedAmplitude(configuration)
+            val amplitude = Amplitude(configuration)
             instances += mapOf(configuration.instanceName to amplitude)
 
             // Set library
